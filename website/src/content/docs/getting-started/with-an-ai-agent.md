@@ -9,7 +9,7 @@ Copy this into Claude Code, Cursor, Copilot or any coding agent that can read a 
 
 ```text
 Add Ktor Monitor to this project, for debug builds only. Follow the instructions at
-https://raw.githubusercontent.com/JahonovAsilbek/Ktor-Monitor/master/llms.txt
+https://jahonovasilbek.github.io/Ktor-Monitor/llms.txt
 ```
 
 The agent reads [`llms.txt`](https://github.com/JahonovAsilbek/Ktor-Monitor/blob/master/llms.txt),

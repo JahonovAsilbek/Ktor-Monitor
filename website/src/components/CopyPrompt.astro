@@ -1,0 +1,89 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+// The site's llms.txt is the one deployed with the released version, so the agent installs that.
+const llmsTxt = new URL(`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}llms.txt`, Astro.site).href;
+const prompt = `Add Ktor Monitor to this project, for debug builds only. Follow the instructions at ${llmsTxt}`;
+---
+
+<div class="copy-prompt not-content">
+  <div class="copy-prompt-header">
+    <span><Icon name="rocket" size="1rem" /> Set it up with an AI agent</span>
+    <button type="button" data-copy-prompt={prompt}>
+      <Icon name="copy" size="1rem" />
+      <span data-label>Copy prompt</span>
+    </button>
+  </div>
+  <p>{prompt}</p>
+  <small>
+    Paste it into Claude Code, Cursor, Copilot or any coding agent that can read a URL.
+  </small>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]')) {
+    const label = button.querySelector('[data-label]')!;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyPrompt!);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Could not copy';
+      }
+      setTimeout(() => (label.textContent = 'Copy prompt'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .copy-prompt {
+    max-width: 44rem;
+    margin: 0 auto 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 0.75rem;
+    background: var(--sl-color-accent-low);
+  }
+
+  .copy-prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .copy-prompt-header span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .copy-prompt button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    padding: 0.35rem 0.8rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: var(--sl-color-accent);
+    color: #fff;
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    cursor: pointer;
+  }
+
+  .copy-prompt p {
+    margin: 0.75rem 0 0.5rem;
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+    overflow-wrap: anywhere;
+  }
+
+  .copy-prompt small {
+    color: var(--sl-color-gray-3);
+  }
+</style>

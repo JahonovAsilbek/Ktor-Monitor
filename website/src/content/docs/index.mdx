@@ -16,10 +16,13 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
+import CopyPrompt from '../../components/CopyPrompt.astro';
 import androidList from '../../../../docs/images/android-list-light.png';
 import androidDetail from '../../../../docs/images/android-detail-dark.png';
 import iosList from '../../../../docs/images/ios-list-dark.png';
 import iosDetail from '../../../../docs/images/ios-detail-light.png';
+
+<CopyPrompt />
 
 <div class="screenshots not-content">
   <Image src={androidList} alt="Android: the list of calls" width={400} />

@@ -62,7 +62,7 @@ setup steps written for agents in [`llms.txt`](llms.txt) and applies them to you
 
 ```text
 Add Ktor Monitor to this project, for debug builds only. Follow the instructions at
-https://raw.githubusercontent.com/JahonovAsilbek/Ktor-Monitor/master/llms.txt
+https://jahonovasilbek.github.io/Ktor-Monitor/llms.txt
 ```
 
 Or do it by hand:
