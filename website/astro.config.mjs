@@ -6,10 +6,14 @@ import remarkVersion from './src/plugins/remark-version.mjs';
 import { version } from './src/version.mjs';
 
 const repo = 'https://github.com/JahonovAsilbek/Ktor-Monitor';
+const site = 'https://jahonovasilbek.github.io';
+const base = '/Ktor-Monitor';
+// Drawn by scripts/make-og-image.mjs.
+const ogImage = `${site}${base}/og.png`;
 
 export default defineConfig({
-  site: 'https://jahonovasilbek.github.io',
-  base: '/Ktor-Monitor',
+  site,
+  base,
   markdown: {
     processor: unified({ remarkPlugins: [[remarkVersion, { version }]] }),
   },
@@ -19,6 +23,12 @@ export default defineConfig({
       description:
         'See every HTTP call your Ktor client makes, inside the app. For Android and Kotlin Multiplatform, with a native UI on each platform.',
       favicon: '/favicon.svg',
+      head: [
+        { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
+      ],
       social: [{ icon: 'github', label: 'GitHub', href: repo }],
       editLink: { baseUrl: `${repo}/edit/master/website/` },
       customCss: ['./src/styles/theme.css'],
