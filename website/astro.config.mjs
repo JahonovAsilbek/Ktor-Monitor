@@ -1,16 +1,9 @@
 // @ts-check
-import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { unified } from '@astrojs/markdown-remark';
 import remarkVersion from './src/plugins/remark-version.mjs';
-
-// The version the docs install is the one being released, read from the build itself, so no page
-// names it by hand.
-const version = readFileSync(new URL('../gradle.properties', import.meta.url), 'utf8')
-  .match(/^VERSION_NAME=(.+)$/m)?.[1]
-  ?.trim();
-if (!version) throw new Error('VERSION_NAME not found in gradle.properties');
+import { version } from './src/version.mjs';
 
 const repo = 'https://github.com/JahonovAsilbek/Ktor-Monitor';
 
