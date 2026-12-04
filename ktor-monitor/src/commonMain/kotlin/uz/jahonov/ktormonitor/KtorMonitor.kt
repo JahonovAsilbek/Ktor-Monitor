@@ -36,7 +36,11 @@ public class KtorMonitor internal constructor(
         scope.launch { repository.trim() }
     }
 
-    /** What the monitor's notification says. */
+    /**
+     * What the monitor's notification says.
+     *
+     * @suppress For the monitor's own UI; not part of the documented API.
+     */
     @InternalKtorMonitorApi
     public val notifier: KtorMonitorNotifier = KtorMonitorNotifier(repository, config)
 
@@ -48,12 +52,20 @@ public class KtorMonitor internal constructor(
         capture.install(client)
     }
 
-    /** The call list's view model, for the monitor's screens. */
+    /**
+     * The call list's view model, for the monitor's screens.
+     *
+     * @suppress For the monitor's own UI; not part of the documented API.
+     */
     @InternalKtorMonitorApi
     public fun listViewModel(): KtorMonitorListViewModel =
         KtorMonitorListViewModel(repository, appName, appVersion, ::currentTimeMillis, config.onInternalError)
 
-    /** One call's view model, for the monitor's screens. */
+    /**
+     * One call's view model, for the monitor's screens.
+     *
+     * @suppress For the monitor's own UI; not part of the documented API.
+     */
     @InternalKtorMonitorApi
     public fun detailViewModel(callId: String): KtorMonitorDetailViewModel =
         KtorMonitorDetailViewModel(callId, repository, appName, appVersion, ::currentTimeMillis, config.onInternalError)
