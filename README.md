@@ -54,6 +54,18 @@ Android, SwiftUI on iOS.
 
 ## Quick start
 
+### With an AI agent
+
+Copy this into Claude Code, Cursor, Copilot or any coding agent that can read a URL. It reads the
+setup steps written for agents in [`llms.txt`](llms.txt) and applies them to your project:
+
+```text
+Add Ktor Monitor to this project, for debug builds only. Follow the instructions at
+https://raw.githubusercontent.com/JahonovAsilbek/Ktor-Monitor/master/llms.txt
+```
+
+Or do it by hand:
+
 ### Android
 
 **1. Add the dependencies**, for debug builds only:
