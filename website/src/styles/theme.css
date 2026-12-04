@@ -1,0 +1,29 @@
+/* The monitor's own accent, as in the Android and iOS themes (Theme.kt, Theme.swift). */
+
+/* Dark */
+:root {
+  --sl-color-accent-low: #1f2b45;
+  --sl-color-accent: #2f6feb;
+  --sl-color-accent-high: #c4d6ff;
+}
+
+/* Light */
+:root[data-theme='light'] {
+  --sl-color-accent-low: #e4edfd;
+  --sl-color-accent: #2f6feb;
+  --sl-color-accent-high: #173b84;
+}
+
+.screenshots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.screenshots img {
+  width: 200px;
+  height: auto;
+  border-radius: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+}
