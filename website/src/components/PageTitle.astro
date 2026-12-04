@@ -1,0 +1,79 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { Icon } from '@astrojs/starlight/components';
+
+// Every docs page but the home page has a Markdown twin, for pasting into a coding agent.
+const { id } = Astro.locals.starlightRoute.entry;
+const markdownHref = id === 'index' ? null : `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}${id}.md`;
+---
+
+<Default />
+{
+  markdownHref && (
+    <div class="page-actions not-content">
+      <button type="button" class="page-action" data-copy-markdown={markdownHref}>
+        <Icon name="document" size="1rem" />
+        <span data-label>Copy page</span>
+      </button>
+      <a class="page-action" href={markdownHref}>
+        <Icon name="seti:markdown" size="1rem" />
+        <span>View as Markdown</span>
+      </a>
+    </div>
+  )
+}
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-markdown]')) {
+    const label = button.querySelector('[data-label]')!;
+    button.addEventListener('click', async () => {
+      const markdown = fetch(button.dataset.copyMarkdown!).then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      });
+      try {
+        // Safari allows a clipboard write only within the click: hand it the text as a promise
+        // rather than waiting for the fetch first.
+        if ('ClipboardItem' in window && navigator.clipboard.write) {
+          const blob = markdown.then((text) => new Blob([text], { type: 'text/plain' }));
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+        } else {
+          await navigator.clipboard.writeText(await markdown);
+        }
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Could not copy';
+      }
+      setTimeout(() => (label.textContent = 'Copy page'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .page-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .page-action:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+  }
+</style>
