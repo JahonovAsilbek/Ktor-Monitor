@@ -1,0 +1,55 @@
+---
+title: Ktor Monitor
+description: See every HTTP call your Ktor client makes, inside the app. For Android and Kotlin Multiplatform, with a native UI on each platform.
+template: splash
+hero:
+  tagline: See every HTTP call your Ktor client makes, inside the app itself. For Android and Kotlin Multiplatform, with a native UI on each platform.
+  actions:
+    - text: Get started
+      link: /Ktor-Monitor/getting-started/android/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/JahonovAsilbek/Ktor-Monitor
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import androidList from '../../../../docs/images/android-list-light.png';
+import androidDetail from '../../../../docs/images/android-detail-dark.png';
+import iosList from '../../../../docs/images/ios-list-dark.png';
+import iosDetail from '../../../../docs/images/ios-detail-light.png';
+
+<div class="screenshots not-content">
+  <Image src={androidList} alt="Android: the list of calls" width={400} />
+  <Image src={androidDetail} alt="Android: a response, dark theme" width={400} />
+  <Image src={iosList} alt="iOS: the list of calls, dark theme" width={400} />
+  <Image src={iosDetail} alt="iOS: a response" width={400} />
+</div>
+
+<CardGrid>
+  <Card title="One monitor for both platforms" icon="seti:kotlin">
+    Capture, history, search and exports are shared Kotlin; the screens are native, Compose on
+    Android and SwiftUI on iOS.
+  </Card>
+  <Card title="What really went over the network" icon="random">
+    Each attempt is its own row: a 401, the token refresh and the retry show as three calls, each
+    with the headers that actually went out.
+  </Card>
+  <Card title="Streams are not a blind spot" icon="right-arrow">
+    Streamed bodies and server-sent events are recorded as they arrive, without consuming them for
+    the app.
+  </Card>
+  <Card title="Never in the app's way" icon="approve-check">
+    A failure inside the monitor never fails, delays or changes the app's call, and never crashes
+    the app.
+  </Card>
+  <Card title="Shareable" icon="external">
+    Any call goes out as cURL, wget, text, Markdown or JSON; the whole history as HAR, which opens
+    in Chrome DevTools, Charles and Proxyman.
+  </Card>
+  <Card title="Two lines to set up" icon="rocket">
+    Kept out of release builds by the usual debug-only dependency.
+  </Card>
+</CardGrid>
