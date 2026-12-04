@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { unified } from '@astrojs/markdown-remark';
 import remarkVersion from './src/plugins/remark-version.mjs';
 
 // The version the docs install is the one being released, read from the build itself, so no page
@@ -17,7 +18,7 @@ export default defineConfig({
   site: 'https://jahonovasilbek.github.io',
   base: '/Ktor-Monitor',
   markdown: {
-    remarkPlugins: [[remarkVersion, { version }]],
+    processor: unified({ remarkPlugins: [[remarkVersion, { version }]] }),
   },
   integrations: [
     starlight({
@@ -29,9 +30,15 @@ export default defineConfig({
       editLink: { baseUrl: `${repo}/edit/master/website/` },
       customCss: ['./src/styles/theme.css'],
       sidebar: [
+        { label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
+        { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
+        { label: 'How it works', link: '/how-it-works/' },
         {
-          label: 'Getting started',
-          items: [{ autogenerate: { directory: 'getting-started' } }],
+          label: 'Help',
+          items: [
+            { autogenerate: { directory: 'help' } },
+            { label: 'Changelog', link: `${repo}/releases`, attrs: { target: '_blank' } },
+          ],
         },
       ],
     }),
