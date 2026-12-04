@@ -6,9 +6,12 @@ type Page = CollectionEntry<'docs'>;
 /** Sidebar order of the top-level sections; a page outside them goes last. */
 const SECTIONS = ['getting-started', 'guides', 'how-it-works', 'help'];
 
-/** The pages served as Markdown: every docs page but the home page, which is layout, not prose. */
+/** Pages that are layout, not prose: the home page and the 404 page. */
+const NOT_PROSE = new Set(['index', '404']);
+
+/** The pages served as Markdown: every docs page but the home and 404 pages. */
 export async function markdownPages(): Promise<Page[]> {
-  const pages = (await getCollection('docs')).filter((page) => page.id !== 'index');
+  const pages = (await getCollection('docs')).filter((page) => !NOT_PROSE.has(page.id));
   const section = (page: Page) => {
     const index = SECTIONS.indexOf(page.id.split('/')[0]);
     return index === -1 ? SECTIONS.length : index;

@@ -2,9 +2,9 @@
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { Icon } from '@astrojs/starlight/components';
 
-// Every docs page but the home page has a Markdown twin, for pasting into a coding agent.
+// Every docs page but the home and 404 pages has a Markdown twin, for pasting into a coding agent.
 const { id } = Astro.locals.starlightRoute.entry;
-const markdownHref = id === 'index' ? null : `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}${id}.md`;
+const markdownHref = id === 'index' || id === '404' ? null : `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}${id}.md`;
 ---
 
 <Default />
