@@ -1,0 +1,212 @@
+# Ktor Monitor
+
+> An in-app inspector for the HTTP calls a Ktor client makes, for Android and Kotlin Multiplatform
+> apps (Android and iOS). It records each call (headers, bodies, timings, errors) and shows them in
+> a native UI opened by a shake or a notification. It is a debug tool: it records tokens and must
+> never ship in release builds.
+
+This file is written for AI coding agents. It tells you how to add Ktor Monitor to the project you
+are working in. The README has the same steps with more explanation:
+https://github.com/JahonovAsilbek/Ktor-Monitor#readme
+
+Current version: 0.1.6. Use this exact version for every artifact below, and for the Swift package.
+
+- Maven group: `uz.jahonov` (not `ro.cosminmihu.ktor`, an unrelated library with a similar name)
+- Core, Kotlin Multiplatform: `uz.jahonov:ktor-monitor:0.1.6`
+- Android UI: `uz.jahonov:ktor-monitor-ui:0.1.6`
+- iOS UI, Swift package: `https://github.com/JahonovAsilbek/Ktor-Monitor`, product `KtorMonitorUI`
+
+## Before you change anything
+
+1. Find the `HttpClient` the app really uses: where it is built, and how it reaches the rest of the
+   app (a singleton, a DI module, a factory). The monitor must be attached to that instance.
+2. Check the requirements: Kotlin 2.3 or later, Ktor 3.6 or later, Android minSdk 24, iOS 16 or
+   later. If the project is below any of them, stop and tell the user. Do not upgrade Kotlin or
+   Ktor on your own.
+3. Decide which case the project is:
+   - **Android only**: an Android app module, no iOS target. Follow "Android".
+   - **Kotlin Multiplatform with iOS**: a shared module with `iosArm64()` / `iosSimulatorArm64()`
+     targets and an Xcode project. Follow "Kotlin Multiplatform + iOS", and "Android" as well if it
+     also has an Android app.
+4. Look at how the project declares dependencies (a version catalog in
+   `gradle/libs.versions.toml`, or plain strings) and follow the same style.
+
+## Android
+
+1. Add both artifacts to the app module, for debug builds only:
+
+   ```kotlin
+   // app/build.gradle.kts
+   dependencies {
+       debugImplementation("uz.jahonov:ktor-monitor:0.1.6")
+       debugImplementation("uz.jahonov:ktor-monitor-ui:0.1.6")
+   }
+   ```
+
+   If the project ships internal builds from another build type or flavor, use that configuration
+   instead (for example `internalImplementation`) and ask the user which one if it is not clear.
+
+2. Create the same function in two source sets: a real one in `src/debug`, an empty one in
+   `src/release`. Use the app's own package instead of `com.example`:
+
+   ```kotlin
+   // app/src/debug/kotlin/com/example/DebugTools.kt
+   package com.example
+
+   import android.app.Application
+   import io.ktor.client.HttpClient
+   import uz.jahonov.ktormonitor.KtorMonitor
+   import uz.jahonov.ktormonitor.ui.KtorMonitorUi
+
+   fun installDebugTools(app: Application, client: HttpClient) {
+       val monitor = KtorMonitor(app)
+       monitor.attach(client)
+       KtorMonitorUi.install(app, monitor)
+   }
+   ```
+
+   ```kotlin
+   // app/src/release/kotlin/com/example/DebugTools.kt
+   package com.example
+
+   import android.app.Application
+   import io.ktor.client.HttpClient
+
+   fun installDebugTools(app: Application, client: HttpClient) = Unit
+   ```
+
+   If the project has more build types than debug and release, each one that does not get the
+   monitor needs the empty version too, or the build fails.
+
+3. Call it from `Application.onCreate`, with the client the app uses:
+
+   ```kotlin
+   override fun onCreate() {
+       super.onCreate()
+       installDebugTools(this, httpClient)
+   }
+   ```
+
+   If there is no `Application` subclass, create one and register it in `AndroidManifest.xml`. If
+   the app runs more than one process, call it in the main process only.
+
+## Kotlin Multiplatform + iOS
+
+1. In the shared module, depend on the core as `api` and export it from the iOS framework, so Swift
+   sees `KtorMonitorBridge`. Keep the framework's existing `baseName`:
+
+   ```kotlin
+   // shared/build.gradle.kts
+   kotlin {
+       listOf(iosArm64(), iosSimulatorArm64()).forEach {
+           it.binaries.framework {
+               baseName = "Shared"
+               export("uz.jahonov:ktor-monitor:0.1.6")
+           }
+       }
+       sourceSets.commonMain.dependencies {
+           api("uz.jahonov:ktor-monitor:0.1.6")
+       }
+   }
+   ```
+
+   Nothing has to be added in Xcode for sqlite: the framework links the system one by itself.
+
+2. Create the monitor in `iosMain` and attach it to the client:
+
+   ```kotlin
+   // shared/src/iosMain/kotlin/com/example/Monitor.kt
+   package com.example
+
+   import io.ktor.client.HttpClient
+   import uz.jahonov.ktormonitor.KtorMonitor
+   import uz.jahonov.ktormonitor.KtorMonitorBridge
+
+   object Monitor {
+       private val monitor = KtorMonitor()
+       val bridge = KtorMonitorBridge(monitor)
+
+       fun attach(client: HttpClient) = monitor.attach(client)
+   }
+   ```
+
+   Call `Monitor.attach(client)` where the iOS side builds or receives its `HttpClient`.
+
+3. Add the Swift package to the app target: `https://github.com/JahonovAsilbek/Ktor-Monitor`,
+   exact version `0.1.6`, product `KtorMonitorUI`. Editing `project.pbxproj` by hand is error-prone:
+   if you cannot add the package reliably, tell the user to do it in Xcode (File → Add Package
+   Dependencies…) and continue with the code.
+
+4. Connect the bridge and install the UI, behind `#if DEBUG`. Use the framework's real name instead
+   of `Shared`:
+
+   ```swift
+   import Shared
+   import SwiftUI
+   #if DEBUG
+   import KtorMonitorUI
+
+   extension KtorMonitorBridge: @retroactive KtorMonitorUIBridge {}
+   #endif
+
+   @main
+   struct MyApp: App {
+       init() {
+           #if DEBUG
+           KtorMonitorUI.install(bridge: Monitor.shared.bridge)
+           #endif
+       }
+
+       var body: some Scene {
+           WindowGroup { ContentView() }
+       }
+   }
+   ```
+
+   Put the `install` call in the app's existing entry point (a SwiftUI `App` or an
+   `UIApplicationDelegate`). Drop `@retroactive` on Xcode versions older than 16. If the app sets its
+   own `UNUserNotificationCenterDelegate`, pass responses to
+   `KtorMonitorUI.handleNotificationResponse(_:)` first.
+
+## Rules
+
+- **Debug only.** On Android, never use `implementation` for these artifacts. On iOS, keep every
+  Swift line behind `#if DEBUG` (or the project's internal-build condition).
+- **Attach after retry plugins.** Attach the monitor after any plugin that retries requests (token
+  refresh, `HttpRequestRetry`), so each attempt shows with the headers that really went out.
+  Attaching to a client that was already built is fine.
+- **Do not change the client's behaviour.** Do not remove or reorder the project's existing plugins,
+  and do not replace its logging; the monitor only observes.
+- **Defaults are enough.** Do not add configuration the user did not ask for. Nothing is redacted
+  by default, on purpose. If the user asks for redaction or limits, the options are:
+
+  ```kotlin
+  val monitor = KtorMonitor(app) {
+      retention = Retention.OneDay          // OneHour (default), OneDay, OneWeek, Forever
+      maxCalls = 500                        // default 1000
+      sanitizeHeaders("Authorization", "Cookie", "Set-Cookie")
+      redactQueryParameters("access_token")
+      redactBodyFields("password", "refreshToken")
+      filter { request -> request.url.host != "analytics.example.com" }
+  }
+  ```
+
+  `Retention` is `uz.jahonov.ktormonitor.capture.Retention`.
+
+## Check your work
+
+1. Build the debug variant (`./gradlew :app:assembleDebug`, with the project's real module name) and,
+   for iOS, the app scheme in Xcode.
+2. Build the release variant too (`./gradlew :app:assembleRelease`) and check that it compiles
+   without the monitor.
+3. Tell the user how to open it: run the app, make a request, then shake the device (in the iOS
+   simulator: Device → Shake, ⌃⌘Z) or tap the notification. From code:
+   `KtorMonitorUi.open(context)` on Android, `KtorMonitorUI.present()` on iOS.
+
+## If something does not work
+
+- No calls show up: `attach(client)` runs on a different client than the one making the calls, or
+  a `filter` drops them.
+- `KtorMonitorBridge` is unknown in Swift: the core must be `api` and `export`ed, as in step 1.
+- No notification: Android 13+ and iOS need notification permission; the monitor asks for it with a
+  banner. Shaking works without it.
