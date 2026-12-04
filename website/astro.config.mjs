@@ -27,6 +27,7 @@ export default defineConfig({
         { label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
         { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
         { label: 'How it works', link: '/how-it-works/' },
+        { label: 'API reference', link: '/api/' },
         {
           label: 'Help',
           items: [
