@@ -4,6 +4,7 @@
 [![CI](https://github.com/JahonovAsilbek/Ktor-Monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/JahonovAsilbek/Ktor-Monitor/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-lightgrey)
+[![Docs](https://img.shields.io/badge/docs-jahonovasilbek.github.io-2F6FEB)](https://jahonovasilbek.github.io/Ktor-Monitor/)
 
 See every HTTP call your [Ktor](https://ktor.io) client makes, inside the app itself. Shake the
 device or tap the notification: the list of calls opens, with their headers, bodies, timings and
@@ -175,96 +176,20 @@ struct MyApp: App {
 Shake the device (*Device → Shake* in the simulator) to open it. `@retroactive` needs Xcode 16;
 drop it on older versions.
 
-## Usage
+## Documentation
 
-### Opening it
+The full documentation is at **[jahonovasilbek.github.io/Ktor-Monitor](https://jahonovasilbek.github.io/Ktor-Monitor/)**:
 
-| | Android | iOS |
-|---|---|---|
-| From code | `KtorMonitorUi.open(context)` | `KtorMonitorUI.present()` |
-| Inside your own screen | | `KtorMonitorView(bridge:onClose:)` |
-| Without the shake | `install(app, monitor, shakeToOpen = false)` | `install(bridge:shakeToOpen: false)` |
+- [Opening the monitor](https://jahonovasilbek.github.io/Ktor-Monitor/guides/opening-the-monitor/): the notification, a shake, or from code
+- [Where to attach](https://jahonovasilbek.github.io/Ktor-Monitor/guides/where-to-attach/): after retry plugins, one process, several clients
+- [Configuration](https://jahonovasilbek.github.io/Ktor-Monitor/guides/configuration/) and [redaction](https://jahonovasilbek.github.io/Ktor-Monitor/guides/redaction/)
+- [Keeping it out of release builds](https://jahonovasilbek.github.io/Ktor-Monitor/guides/release-builds/)
+- [Calls and bodies](https://jahonovasilbek.github.io/Ktor-Monitor/guides/calls-and-bodies/), [history, search and filters](https://jahonovasilbek.github.io/Ktor-Monitor/guides/history-search-filters/), [exports](https://jahonovasilbek.github.io/Ktor-Monitor/guides/exports/)
+- [iOS integration](https://jahonovasilbek.github.io/Ktor-Monitor/guides/ios-integration/): your own screen, your own notification delegate
+- [How it works](https://jahonovasilbek.github.io/Ktor-Monitor/how-it-works/), [troubleshooting](https://jahonovasilbek.github.io/Ktor-Monitor/help/troubleshooting/) and [FAQ](https://jahonovasilbek.github.io/Ktor-Monitor/help/faq/)
 
-`monitor.clear()` (a suspend function) deletes the history.
-
-On iOS, if the app sets its own `UNUserNotificationCenterDelegate`, pass notification responses to
-`KtorMonitorUI.handleNotificationResponse(_:)` first, so a tap on the monitor's notification opens
-it.
-
-### Where to attach
-
-Attach the monitor **after** any plugin that retries requests, such as token refresh or
-`HttpRequestRetry`. It then sees each attempt with its final headers. It installs an `HttpSend`
-interceptor, so attaching it to a client built earlier is fine.
-
-In an Android app with more than one process (a `:remote` service, a push process), install it in
-the main process only: `Application.onCreate` runs in each of them.
-
-### Configuration
-
-```kotlin
-val monitor = KtorMonitor(app) {
-    retention = Retention.OneDay
-    maxCalls = 500
-    sanitizeHeaders("Authorization", "Cookie", "Set-Cookie")
-    redactQueryParameters("access_token")
-    redactBodyFields("password", "refreshToken")
-    filter { request -> request.url.host != "analytics.example.com" }
-    onInternalError = { error -> Log.w("KtorMonitor", error) }
-}
-```
-
-| Option | Default | |
-|---|---|---|
-| `isActive` | `true` | `false` records nothing |
-| `retention` | `OneHour` | `OneHour`, `OneDay`, `OneWeek`, `Forever` |
-| `maxCalls` | `1000` | the oldest go first |
-| `maxContentLength` | `250000` | bytes kept per body; the rest is counted, not stored |
-| `showNotification` | `true` | the notification with the latest calls |
-| `appName`, `appVersion` | from the platform | named in exports |
-| `onInternalError` | ignore | failures of the monitor itself |
-| `filter { request -> … }` | | record only the calls it accepts |
-| `sanitizeHeader { name -> … }`, `sanitizeHeaders(…)` | | replace header values |
-| `redactBodyFields(…)` | | replace JSON keys at any depth, and form fields |
-| `redactQueryParameters(…)` | | replace URL query parameter values |
-
-Nothing is redacted by default: against a development backend, the tokens are what you want to
-see. A JSON body that should be redacted but cannot be parsed (cut at `maxContentLength`, malformed)
-is not recorded at all. Multipart and other bodies are recorded as they are.
-
-## Keeping it out of release builds
-
-The monitor records everything, tokens included, and a shake opens it. Ship it in debug or internal
-builds only:
-
-- **Android:** `debugImplementation` (or a flavor's configuration), with the monitor created in a
-  source set release builds do not compile, as in the quick start. `ktor-monitor-ui` also adds the
-  `POST_NOTIFICATIONS` permission to the app's manifest, so a release build that does not depend on
-  it does not ask for it either.
-- **iOS:** export `ktor-monitor` only from the framework your debug or internal builds link, and keep
-  the Swift lines behind `#if DEBUG` (or the condition of your internal builds).
-
-The notification shows only its title on the lock screen, and its lines leave out query strings.
-
-## Troubleshooting
-
-- **No calls show up.** Check that `attach(client)` runs on the client the app actually uses, and
-  that `filter` does not drop them.
-- **A retry shows the old token.** Attach the monitor after the plugin that refreshes it.
-- **No notification.** On Android 13+ and on iOS the app needs notification permission; the monitor
-  shows a banner to ask for it. Shaking still works without it.
-- **`KtorMonitorBridge` is unknown in Swift.** The framework must `export` the core, and the
-  dependency must be `api`, as in step 1.
-- **Nothing happens on shake in the simulator.** Use *Device → Shake* (⌃⌘Z).
-
-## How iOS works
-
-Kotlin types reach Swift only through the app's own framework, whose name the SwiftUI package
-cannot know. So the package talks to the monitor through `KtorMonitorUIBridge`: strings and
-closures only, with states, effects and events as JSON. The Kotlin `KtorMonitorBridge` has exactly
-those members, which is why one `extension` line connects them. The JSON contract is pinned by
-fixtures in `ios/KtorMonitorUI/Tests/KtorMonitorUITests/Fixtures`, which the Kotlin tests write and
-the Swift tests read.
+The monitor records everything, tokens included, and a shake opens it: ship it in debug or internal
+builds only, as in the quick start.
 
 ## Samples
 

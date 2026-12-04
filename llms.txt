@@ -6,8 +6,8 @@
 > never ship in release builds.
 
 This file is written for AI coding agents. It tells you how to add Ktor Monitor to the project you
-are working in. The README has the same steps with more explanation:
-https://github.com/JahonovAsilbek/Ktor-Monitor#readme
+are working in. The documentation has the same steps with more explanation, and every option:
+https://jahonovasilbek.github.io/Ktor-Monitor/
 
 Current version: 0.1.6. Use this exact version for every artifact below, and for the Swift package.
 
