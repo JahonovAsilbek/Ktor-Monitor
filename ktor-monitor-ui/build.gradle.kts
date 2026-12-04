@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.mavenPublish)
+    alias(libs.plugins.dokka)
 }
 
 kotlin {
@@ -59,4 +60,14 @@ mavenPublishing {
     publishToMavenCentral()
     // Maven Central needs signed artifacts; the key comes from CI. A local publish goes unsigned.
     if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+}
+
+// The API reference on the docs site: KtorMonitorUi.
+dokka {
+    dokkaSourceSets.configureEach {
+        sourceLink {
+            localDirectory.set(rootDir)
+            remoteUrl("https://github.com/JahonovAsilbek/Ktor-Monitor/blob/master")
+        }
+    }
 }

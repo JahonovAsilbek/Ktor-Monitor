@@ -8,4 +8,16 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
     alias(libs.plugins.mavenPublish) apply false
+    alias(libs.plugins.dokka)
+}
+
+// One API reference for both libraries, published on the docs site under /api/:
+// ./gradlew :dokkaGenerate writes it to build/dokka/html.
+dependencies {
+    dokka(project(":ktor-monitor"))
+    dokka(project(":ktor-monitor-ui"))
+}
+
+dokka {
+    moduleName.set("Ktor Monitor")
 }

@@ -1,3 +1,5 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinMultiplatform
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
@@ -9,6 +11,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.mavenPublish)
+    alias(libs.plugins.dokka)
 }
 
 kotlin {
@@ -80,6 +83,21 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// The API reference on the docs site. Only what apps use: the packages behind
+// @InternalKtorMonitorApi serve the monitor's own screens.
+dokka {
+    dokkaSourceSets.configureEach {
+        perPackageOption {
+            matchingRegex.set("""uz\.jahonov\.ktormonitor\.(body|bridge|data|export|model|presentation)(\..*)?""")
+            suppress.set(true)
+        }
+        sourceLink {
+            localDirectory.set(rootDir)
+            remoteUrl("https://github.com/JahonovAsilbek/Ktor-Monitor/blob/master")
+        }
+    }
+}
+
 // The JSON the Swift package decodes. Tests compare against these files; -PrecordFixtures rewrites them.
 val bridgeFixtures = rootDir.resolve("ios/KtorMonitorUI/Tests/KtorMonitorUITests/Fixtures")
 val recordFixtures = providers.gradleProperty("recordFixtures").isPresent
@@ -95,6 +113,9 @@ dependencies {
 }
 
 mavenPublishing {
+    // Empty javadoc jars, as before Dokka was applied for the docs site: the API reference lives
+    // there, and a release does not need to run Dokka.
+    configure(KotlinMultiplatform(javadocJar = JavadocJar.Empty()))
     publishToMavenCentral()
     // Maven Central needs signed artifacts; the key comes from CI. A local publish goes unsigned.
     if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
